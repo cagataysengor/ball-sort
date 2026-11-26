@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ball Sort · Skill Study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f2e9;color:#193934;font:16px/1.5 "DM Sans",system-ui,sans-serif}main,header{width:min(860px,94%);margin:auto}header{padding:20px 0;border-bottom:1px solid #b9c1af;display:flex;align-items:center;justify-content:space-between}h1,h2,p{margin:0}h1{font:600 clamp(31px,5vw,48px)/1 Georgia,serif;letter-spacing:-.045em}h2{font:500 clamp(25px,4vw,34px)/1.15 Georgia,serif}.controls, .line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.game{background:#e6ebe1;border:1px solid #c9d2c4;border-radius:20px;padding:clamp(16px,3vw,30px);margin:22px 0 16px}.line{font-weight:650}.counter{font-variant-numeric:tabular-nums}.board{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,2.5vw,26px);max-width:610px;margin:18px auto}.tube{border:0;background:none;min-width:0;display:flex;align-items:center;flex-direction:column;gap:8px;color:#39514c;padding:8px 0;cursor:pointer}.glass{width:min(100%,74px);height:clamp(112px,23vw,153px);display:flex;align-items:center;justify-content:flex-start;flex-direction:column-reverse;border:2px solid #849894;border-top:0;border-radius:0 0 22px 22px;background:linear-gradient(90deg,#ffffff7a,transparent,#ffffff80);padding:2px 0}.tube[aria-pressed=true] .glass{border-color:#105a50;background:#cbe1d7;box-shadow:0 0 0 3px #24716466}.ball{width:min(85%,43px,9vw);aspect-ratio:1;flex:none;margin:2px 0;border-radius:50%;display:grid;place-items:center;color:white;font-size:clamp(14px,2.8vw,21px);font-weight:750;box-shadow:inset -2px -4px 4px #0002}.A{background:#ac483b}.B{background:#246d82}.C{background:#906a1b}.D{background:#73569a}.tube[hidden]{display:none}button,select{font:inherit}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #b54923;outline-offset:3px}.btn,select{border:1px solid #889d90;border-radius:9px;background:#fbfbf5;padding:8px 12px;color:#173d35;cursor:pointer}.btn.primary{background:#174e42;color:white;border-color:#174e42}button:disabled{cursor:default}.btn:disabled{opacity:.57}.status{margin:10px 0;color:#294b43;min-height:1.6em}select{padding:5px 10px}.model{border:1px solid #c9cdbf;border-radius:20px;background:#fffdf6;padding:clamp(16px,3vw,30px);margin-bottom:32px}.reading{margin:15px 0;display:flex;align-items:center;flex-wrap:wrap;gap:8px 22px}.reading strong{font:500 clamp(36px,7vw,52px)/1 Georgia,serif;font-variant-numeric:tabular-nums}.reading span{max-width:365px}.note{border-left:3px solid #648d72;padding-left:12px;margin-bottom:10px}.small{font-size:.9rem;color:#466057}.intro{padding:18px 0 0}summary{cursor:pointer;font-weight:650}details{border-top:1px solid #d6dacd;padding-top:12px;margin-top:13px}details p{margin:10px 0}.formula{font-family:monospace;overflow-wrap:anywhere}@media(max-width:540px){.line{gap:4px 8px}.board{margin:12px auto}.game{margin-top:12px}.reading{margin:12px 0}.intro{font-size:15px}}
+.calc{margin:14px 0;background:#f0f3e9;border-radius:14px;padding:clamp(12px,2.5vw,22px);font-variant-numeric:tabular-nums}.calc h3{margin:0;font-size:1rem}.calc dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 14px;margin:12px 0}.calc dd{margin:0;text-align:right;font-weight:650}.calc table{width:100%;border-collapse:collapse;margin:8px 0}.calc th,.calc td{padding:5px 2px;border-bottom:1px solid #ccd6c9;text-align:right}.calc th:first-child,.calc td:first-child{text-align:left}.calc caption{text-align:left;font-weight:650}.calc p{margin:8px 0}.calc [hidden]{display:none}
+.modes{display:flex;gap:4px;flex-wrap:wrap;margin:16px 0 0}.modes button{border:1px solid #a6b6a8;border-radius:8px;padding:6px 14px;background:transparent;color:#284e43;cursor:pointer}.modes button[aria-pressed=true]{background:#244d40;color:white}.settings{margin-top:16px;padding:16px;border:1px solid #b8c8ba;border-radius:14px;background:#fffdf6}.settings label{font-weight:650}.settings input{accent-color:#17604f;width:min(280px,100%)}.target-line{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:12px}.stats div{padding:9px 12px;border-left:2px solid #aabfaf}.stats dt{font-size:.87rem;color:#466057}.stats dd{margin:2px 0;font:500 1.55rem Georgia,serif}.settings p{margin-top:7px}
+.search-boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.search-boards>div,.search-card{padding:10px;background:#eff2e9;border-radius:8px}.search-actions,#bfs-children,#bfs-queue{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.mini-board{display:flex;gap:4px;margin:7px 0;align-items:end}.mini-tube{display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;width:20px;height:56px;border:1px solid #96a69c;border-top:0;border-radius:0 0 7px 7px;box-sizing:border-box}.mini-ball{border-radius:50%;color:white;width:17px;height:17px;text-align:center;font:700 11px/17px system-ui}.search-card{font-size:.82rem;color:#355349}.search-card.found{outline:2px solid #17604f}#bfs h3{font-size:1rem;margin:12px 0 3px}
+#bfs .search-readings{display:flex;flex-wrap:wrap;gap:14px 32px;margin:14px 0;padding:12px 0;border-block:1px solid #c9d2c4}
+.search-readings dt{font-size:.88rem;color:#39514c}.search-readings dd{margin:0;font:500 1.55rem Georgia,serif;font-variant-numeric:tabular-nums}
+.search-group{margin:12px 0;font-size:.9rem}.search-group label,.search-group progress{display:block}.search-group progress{width:min(100%,340px);accent-color:#17604f}
+@media(max-width:430px){.search-boards{grid-template-columns:1fr}.search-actions .btn{font-size:.9rem}}
+.decision{margin:12px 0;font-size:1.12rem}.origin{margin:10px 0}.model #score-compare{margin:.7rem 0;font-variant-numeric:tabular-nums}#score-compare>div{display:grid;grid-template-columns:minmax(8rem,12rem) minmax(3rem,1fr) 4.5rem;align-items:center;gap:7px}#score-compare meter{width:100%;height:1.25rem;accent-color:#1c6656}#score-compare b{text-align:right}
+#proof-section{margin:16px 0}#proof-panel{border:0;padding:0;margin:0}#proof-controls label{display:block;margin:12px 0 4px}#proof-board{padding:10px 14px 22px;background:#eff2e9;border-radius:8px}#proof-board .mini-tube{position:relative}#proof-board .mini-tube::after{content:attr(data-number);position:absolute;top:100%;font:600 12px system-ui}#proof-board .mini-board{gap:14px}
+</style></head><body><header><h1 id="title"></h1><select id="language" aria-label="Language / Dil"><option value="en">English</option><option value="tr">Türkçe</option></select></header>
+<main><nav class="modes" aria-label="Demo"><button id="fixed-mode"></button><button id="gen-mode"></button></nav><p class="intro" id="intro"></p><section class="settings" id="settings" hidden><div class="target-line"><label for="target" id="target-label"></label><output id="target-value" for="target"></output><input id="target" type="range" min="0" max="100" value="40"><button class="btn primary" id="generate"></button></div><p class="small" id="target-help"></p></section><section class="game" aria-labelledby="level"><div class="line"><span id="level"></span><span class="counter" id="moves"></span></div><div class="board" id="board"></div><p class="status" id="status" role="status"></p><div class="controls"><button class="btn primary" id="action"></button><button class="btn" id="boost"></button></div></section>
+<section class="model" id="proof-section"><details id="proof-panel"><summary id="proof-title"></summary>
+<p id="proof-summary"></p><p class="small" id="proof-hint"></p><div id="proof-controls">
+<label id="proof-label" for="proof-mode"></label><select id="proof-mode"><option value="normal"></option><option value="exact"></option><option value="short"></option></select>
+<p class="note" id="proof-outcome" role="status"></p><div id="proof-replay"><div id="proof-board"></div><p id="proof-state" role="status"></p><div class="search-actions"><button class="btn primary" id="proof-step"></button><button class="btn" id="proof-reset"></button></div></div></div></details></section>
+<section class="model" id="report" hidden><h2 id="report-title"></h2><p class="decision" id="decision"></p><div id="score-compare"><div><span id="requested-label"></span><meter id="requested-bar" min="0" max="100" aria-labelledby="requested-label"></meter><b id="requested-value"></b></div><div><span id="actual-label"></span><meter id="actual-bar" min="0" max="100" aria-labelledby="actual-label"></meter><b id="actual-value"></b></div></div><p id="match" class="small" role="status"></p><p class="origin" id="origin"></p><details><summary id="method-label"></summary><p id="method"></p><p id="opening" class="small"></p></details>
+<details id="bfs"><summary id="bfs-title"></summary><p id="bfs-intro"></p>
+<dl class="search-readings"><div><dt id="bfs-total-label"></dt><dd id="bfs-total"></dd></div><div><dt id="bfs-distance-label"></dt><dd id="bfs-distance"></dd></div></dl>
+<div class="search-boards"><div><strong id="bfs-current-title"></strong><div id="bfs-current"></div></div><div><strong id="bfs-target-title"></strong><div id="bfs-target"></div></div></div>
+<div class="search-group"><label id="bfs-group-label" for="bfs-group"></label><progress id="bfs-group" max="1" value="0"></progress></div>
+<div class="search-actions"><button class="btn primary" id="bfs-step"></button><button class="btn" id="bfs-layer"></button><button class="btn" id="bfs-reset"></button></div>
+<p class="note" id="bfs-status" role="status"></p><details><summary id="bfs-more"></summary><h3 id="bfs-children-title"></h3><div id="bfs-children"></div><p class="small" id="bfs-count"></p>
+<h3 id="bfs-queue-title"></h3><div id="bfs-queue"></div></details></details></section><section class="model" id="skill-panel" aria-labelledby="model"><h2 id="model"></h2><div class="reading"><strong id="chance"></strong><span id="reference"></span></div><p class="note" id="evidence" aria-live="polite"></p><details><summary id="summary"></summary><p class="small" id="uncertainty"></p><div class="calc"><h3 id="calc-title"></h3><dl id="inputs"></dl><p id="eligibility"></p><div id="update" hidden><table><caption id="weight-title"></caption><thead><tr id="columns"></tr></thead><tbody id="weight-rows"></tbody></table><p id="worked" class="small"></p><p id="aggregate"></p></div></div><p id="explanation"></p><p class="formula" id="formula"></p><p id="scope"></p></details></section></main>
+<script src="catalogue.js"></script>
+<script src="generator.js"></script>
+<script src="bfs-view.js"></script>
+<script src="validation-view.js"></script>
+<script>
+const levels = [[["BBC", "AAA", "CC", "B"], 2], [["ACB", "AA", "BB", "CC"], 3], [["CBA", "AA", "BB", "CC"], 3], [["CAB", "BBC", "AA", "C"], 4], [["CCB", "AAC", "BA", "B"], 4], [["BAC", "CBB", "AA", "C"], 5], [["AAA", "CBB", "CBC", ""], 5], [["CAB", "CA", "AC", "BB"], 6], [["BCA", "BBA", "AC", "C"], 5], [["BCC", "CBB", "AA", "A"], 6], [["BAB", "CCB", "ACA", ""], 7], [["BCA", "AAC", "BCB", ""], 6], [["ACC", "BAB", "BCA", ""], 7], [["ABB", "BAC", "CAC", ""], 8], [["CAC", "BBC", "ABA", ""], 7], [["ABA", "BC", "CA", "BC"], 8], [["BAC", "ABC", "AC", "B"], 9], [["BCA", "ACB", "BAC", ""], 8], [["BAB", "CAC", "CAB", ""], 9], [["BCA", "CAB", "ABC", ""], 9]];
+const ui = {
+ en:{title:"Ball Sort",intro:"Collect three matching letters in each tube. Select a tube, then move its top ball onto a matching letter or into an empty tube.",level:"Level",attempt:"Attempt",moves:"moves left",tube:"Tube",empty:"empty",next:"Next level",restart:"Restart level",done:"All levels complete",extra:"Take 3 extra moves",used:"Extra moves used",model:"How the estimate changes",reference:"chance of a first-try, unassisted win on a six-move reference puzzle.",summary:"How the model works",explanation:"The Rasch model compares player skill with puzzle difficulty. It starts with 81 possible skill values. After a scored attempt, Bayes’ rule gives more weight to the values that made the observed result more likely. The displayed percentage averages their win probabilities on the same reference puzzle.",formula:"P(win | skill, difficulty) = 1 / (1 + exp(difficulty − skill))",scope:"In this prototype, difficulty is (shortest solution − 6) / 3. This is a design assumption. Historical first attempts would be needed to calibrate each puzzle’s difficulty.",prior:"Starting estimate. No first attempt has been scored yet.",range:"90% credible interval",scored:"levels scored",choose:"Select a tube to move its top ball.",target:"Select the destination tube.",invalid:"Choose an empty tube or a matching top letter with space.",noop:"No ball has moved. The same attempt continues.",win:"Puzzle solved.",fail:"No moves remain.",stuck:"No legal move remains.",assisted:"Extra moves taken. This attempt will be excluded.",again:"Retry in progress. Only the first attempt is scored.",fresh:"After a move, restarting ends this first attempt.",end:"All 20 puzzles are complete. Your final estimate is below.",skipHelp:"Extra moves were used. The unassisted outcome is unknown.",skipRetry:"This was a retry. The first attempt already ended.",won:"Unassisted first-try win.",lost:"Unassisted first-try loss.",reset:"First attempt restarted after a move.",expected:"Estimated win chance on that board before the result",steady:"Estimate unchanged."},
+ tr:{title:"Top sıralama",intro:"Aynı harften üç topu bir yuvada topla. Bir yuva seç, ardından en üstteki topu aynı harfin üstüne veya boş bir yuvaya taşı.",level:"Bölüm",attempt:"Deneme",moves:"hamle kaldı",tube:"Yuva",empty:"boş",next:"Sonraki bölüm",restart:"Yeniden başla",done:"Tüm bölümler tamamlandı",extra:"3 ek hamle al",used:"Ek hamle kullanıldı",model:"Tahmin nasıl değişiyor?",reference:"En kısa çözümü 6 hamle olan bir bölümü ilk denemede yardımsız geçme ihtimalin.",summary:"Model nasıl hesaplıyor?",explanation:"Rasch modeli oyuncunun becerisiyle bölümün zorluğunu karşılaştırır. Başlangıçta 81 olası beceri düzeyi vardır. Puanlanan her denemeden sonra Bayes kuralı, gözlenen sonucu daha olası gören düzeylerin ağırlığını artırır. Ekrandaki yüzde, bu ağırlıklarla aynı referans bölüm için hesaplanan ortalama kazanma olasılığıdır.",formula:"P(kazanma | beceri, zorluk) = 1 / (1 + exp(zorluk − beceri))",scope:"Bu prototipte zorluk (en kısa çözüm − 6) / 3 olarak belirleniyor. Bu bir tasarım varsayımı. Gerçek bölüm zorluklarını öğrenmek için geçmiş oyuncuların ilk denemeleri gerekir.",prior:"Başlangıç tahmini. Henüz puanlanan ilk deneme yok.",range:"%90 belirsizlik aralığı",scored:"puanlanan bölüm",choose:"Taşımak istediğin topun yuvasını seç.",target:"Hedef yuvayı seç.",invalid:"Boş bir yuva veya üstünde aynı harf olan, dolmamış bir yuva seç.",noop:"Henüz top taşımadın. Aynı deneme devam ediyor.",win:"Bölümü tamamladın.",fail:"Hamle hakkın bitti.",stuck:"Geçerli hamle kalmadı.",assisted:"Ek hamle aldın. Bu deneme puanlanmayacak.",again:"Tekrar oynuyorsun. Yalnızca ilk deneme puanlanır.",fresh:"Bir hamleden sonra yeniden başlatırsan ilk denemen sona erer.",end:"20 bölümü tamamladın. Son tahminini aşağıda görebilirsin.",skipHelp:"Ek hamle kullanıldı. Yardımsız sonucun ne olacağı bilinmiyor.",skipRetry:"Bu bir tekrardı. İlk deneme daha önce sona erdi.",won:"İlk denemede yardımsız kazandın.",lost:"İlk denemeyi yardımsız kaybettin.",reset:"Hamle yaptıktan sonra ilk denemeyi yeniden başlattın.",expected:"Sonuçtan önce modelin bu bölüm için hesapladığı kazanma ihtimali",steady:"Tahmin aynı kaldı."}
+};
+const grid = Array.from({length:81}, (_, i) => (i-40)/10);
+const sum = values => values.reduce((a,b) => a+b, 0);
+const normalize = values => {const total=sum(values); return values.map(v=>v/total)};
+const winChance = (skill,difficulty) => 1/(1+Math.exp(difficulty-skill));
+let weights=normalize(grid.map(s=>Math.exp(-s*s/2)));
+function estimate(difficulty, distribution=weights){
+ return sum(grid.map((skill,i)=>distribution[i]*winChance(skill,difficulty)));
+}
+function updatedWeights(prior,difficulty,won){
+ return normalize(prior.map((weight,i)=>{
+   const p=winChance(grid[i],difficulty);
+   return weight*(won?p:1-p);
+ }));
+}
+function interval(){
+ let total=0, low=null;
+ for(let i=0;i<grid.length;i++){
+   total+=weights[i];
+   if(low===null && total>=.05) low=winChance(grid[i],0);
+   if(total>=.95) return [low,winChance(grid[i],0)];
+ }
+}
+let level=0, attempt=1, count=0, last=null, lang=navigator.language.startsWith("tr")?"tr":"en";
+const onboardingLength=levels.length;
+let personalBoard=null;
+let board, remaining, moved, helped, result, selected, notice;
+const generator=new LevelGenerator(levels);
+const fixedProofs=levels.map(([tubes,n])=>validatePuzzle(tubes,initialBudget(n),generator.distances,n));
+let generated=null, inGenerator=false, fixedRun=null, generatedRun=null, exhausted=false;
+function activeProof(){return inGenerator?generated.proof:level<onboardingLength?fixedProofs[level]:personalBoard.proof;}
+function start(){board=[...(inGenerator?generated.tubes:levels[level][0])]; remaining=activeProof().budget; moved=0; helped=false; result=null; selected=null; notice="choose";}
+function legal(i,j){return canMove(board,i,j);}
+function finish(reason){
+ if(result) return;
+ result=reason;
+ if(inGenerator)return;
+ const before=estimate(0), difficulty=(levels[level][1]-6)/3;
+ last={level:level+1, attempt, prior:weights, before, predicted:estimate(difficulty), reason:attempt>1?"skipRetry":helped?"skipHelp":reason};
+ if(attempt===1 && !helped){
+   weights=updatedWeights(weights,difficulty,reason==="won");
+   count++;
+ }
+ last.after=estimate(0);
+}
+function pick(i){
+ if(result) return;
+ if(selected===null){if(board[i]){selected=i;notice="target"}else notice="choose";}
+ else if(selected===i){selected=null;notice="choose";}
+ else if(legal(selected,i)){
+   board=transfer(board,selected,i);
+   selected=null;moved++;remaining--;notice="choose";
+   if(isSolved(board)){
+     finish("won");notice="win";
+     if(!inGenerator && level===onboardingLength-1)advancePersonal();
+   }
+   else if(!remaining || !board.some((_,s)=>board.some((_,t)=>legal(s,t)))){finish("lost");notice=remaining?"stuck":"fail";}
+ }else notice="invalid";
+ render();
+}
+function action(){
+ if(result==="won" && inGenerator){generateBoard();return;}
+ if(result==="won" && level>=onboardingLength-1){
+   advancePersonal();render();
+   return;
+ }
+ if(result==="won"){level++;attempt=1;start();}
+ else if(!result && !moved && !helped){selected=null;notice="noop";}
+ else {finish("reset");attempt++;start();}
+ render();
+}
+function boost(){if(result || helped)return;remaining+=3;helped=true;notice="assisted";render();}
+const el=id=>document.getElementById(id);
+const calculationText={
+ en:{title:"Live calculation",difficulty:"Board difficulty",board:"First-try win chance on this board",ifWin:"Reference estimate if you win",ifLoss:"Reference estimate if you lose or restart after moving",waiting:"The model updates once the first attempt ends.",weights:"How the weight of each skill range changed",range:"Skill",before:"Before",after:"After",low:"Below −0.5",mid:"−0.5 to +0.5",high:"Above +0.5",example:"Weight of skill 0 after this result",normalizer:"The denominator is the chance of this outcome across all 81 skill values.",average:"Weighted average on the reference board",last:"Last completed attempt"},
+ tr:{title:"Canlı hesaplama",difficulty:"Tahtanın zorluğu",board:"Bu tahtayı ilk denemede geçme olasılığı",ifWin:"Kazanırsan referans tahmini",ifLoss:"Kaybedersen veya hamleden sonra başa dönersen",waiting:"Model ilk deneme sona erdiğinde güncellenir.",weights:"Beceri aralıklarının ağırlıkları nasıl değişti?",range:"Beceri",before:"Önce",after:"Sonra",low:"−0,5 altı",mid:"−0,5 ile +0,5",high:"+0,5 üstü",example:"Sonucu gördükten sonra 0 beceri düzeyinin ağırlığı",normalizer:"Bölen, bu sonucun 81 beceri düzeyi üzerinden hesaplanan olasılığıdır.",average:"Referans tahta için ağırlıklı ortalama",last:"Son tamamlanan deneme"}
+};
+function cells(row,values,tag){
+ row.replaceChildren(...values.map(value=>{
+   const cell=document.createElement(tag); cell.textContent=value; return cell;
+ }));
+}
+function renderCalculation(fmt){
+ const c=calculationText[lang], t=ui[lang];
+ const shortest=levels[level][1], d=(shortest-6)/3;
+ const number=n=>n.toLocaleString(lang,{maximumFractionDigits:2});
+ // A restart immediately opens another attempt. Keep the preceding calculation visible.
+ const completed=last && last.level===level+1;
+ const scored=completed && !last.reason.startsWith("skip");
+ const prior=completed?last.prior:weights;
+ const rows=[[c.difficulty,`(${shortest} − 6) / 3 ≈ ${number(d)}`],[c.board,fmt(estimate(d,prior))]];
+ el("calc-title").textContent=c.title+" · "+t.level+" "+(level+1);
+ if(!result && attempt===1 && !helped){
+   rows.push([c.ifWin,fmt(estimate(0,updatedWeights(weights,d,true)))],
+             [c.ifLoss,fmt(estimate(0,updatedWeights(weights,d,false)))]);
+ }
+ el("inputs").replaceChildren();
+ for(const [label,value] of rows){
+   const term=document.createElement("dt"), data=document.createElement("dd");
+   term.textContent=label;data.textContent=value;el("inputs").append(term,data);
+ }
+ const status=completed?c.last+" ("+last.attempt+") · "+t[last.reason]:"";
+ const active=result?"":attempt>1?t.again:helped?t.assisted:c.waiting;
+ el("eligibility").textContent=[status,active].filter(Boolean).join(" ");
+ el("update").hidden=!scored;
+ if(!scored)return;
+ el("weight-title").textContent=c.weights;
+ cells(el("columns"),[c.range,c.before,c.after],"th");
+ const ranges=[[c.low,0,35],[c.mid,35,46],[c.high,46,81]];
+ el("weight-rows").replaceChildren(...ranges.map(([label,start,end])=>{
+   const tr=document.createElement("tr");
+   cells(tr,[label,fmt(sum(prior.slice(start,end))),fmt(sum(weights.slice(start,end)))],"td");
+   return tr;
+ }));
+ const won=last.reason==="won";
+ const likelihood=won?winChance(0,d):1-winChance(0,d);
+ const evidence=won?last.predicted:1-last.predicted;
+ const precise=n=>n.toLocaleString(lang,{minimumFractionDigits:4,maximumFractionDigits:4});
+ el("worked").textContent=c.example+" ≈ "+precise(prior[40])+" × "+precise(likelihood)+" / "+precise(evidence)+" ≈ "+precise(weights[40])+". "+c.normalizer;
+ el("aggregate").textContent=c.average+" · Σ w × P("+ (lang==="tr"?"kazanma":"win") +" | s, d=0) = "+fmt(last.after)+" ("+fmt(last.before)+" → "+fmt(last.after)+")";
+}
+const genText={
+ en:{
+   fixed:"Play", mode:"Choose a difficulty", generate:"Generate puzzle", label:"Target difficulty",
+   tail:"Everyone starts with the same 20 puzzles. Your results determine which puzzle comes next.",
+   help:"Move the slider and generate a puzzle. Choose a higher number for a harder board.",
+   board:"Generated puzzle", report:"What did the game find?", why:"Why this puzzle?",
+   target:"Target difficulty",score:"This board’s difficulty", methodTitle:"How is a difficulty score calculated?",
+   method:"Before play, the solver builds the boards and finds the fewest moves needed to finish each one without help. The game chooses an unseen three-colour board within five points of the target when possible. Otherwise it includes four-colour boards. If the range is empty it uses the closest remaining score. The game gives longer solutions a higher score. A score of 70 means the model expects a player of average skill to win about 30 times in 100 first attempts. Actual player results would tell us how well this scale works.",
+   manual:(n,d)=>`You asked for a difficulty of ${n} out of 100. The shortest solution to this board takes ${d} ${d===1?"move":"moves"}.`,
+   personal:(p,n)=>n?`From your play so far, the game estimates a ${p} chance you will solve this puzzle on your first try without help. It aimed for 65%.`:`Your earlier attempts gave no score, so the game used its starting estimate. It aimed for a 65% first-try win chance and predicts ${p} for this puzzle.`,
+   success:e=>`The two scores are ${e} points apart. The game accepts a difference of up to 5 points.`,
+   low:n=>`Even a one-move puzzle scores ${n}. That is the lowest score on this scale.`,
+   high:n=>`The hardest board in this game scores ${n}. The game picked the closest unused board.`,
+   miss:"The game picked the closest unused board it could find. Its score falls outside the five-point range.",
+   pool:"The game chose this layout from a collection of puzzles it had already checked for a solution.",
+   four:"Four colours gave a closer match than the available three-colour boards, or the smaller pool was used up.",
+   moves:d=>`Shortest solution: ${d} ${d===1?"move":"moves"}.`,
+   openings:(v,t)=>`Of the ${t} legal first moves, ${v} leave enough moves to finish.`,
+   empty:"All distinct playable layouts have been used in this session."
+ },
+ tr:{
+   fixed:"Oyna", mode:"Zorluk seç", generate:"Bölüm üret", label:"Hedef zorluk",
+   tail:"İlk 20 bölüm herkes için aynı. Sonraki bölüm, nasıl oynadığına göre seçilir.",
+   help:"Kaydırıcıyla zorluğu seçip bölüm üret. Daha zor bir tahta için sayıyı artır.",
+   board:"Üretilen tahta",report:"Oyun nasıl bir tahta buldu?",why:"Bu bölüm neden seçildi?",
+   target:"Hedef zorluk",score:"Tahtanın zorluğu",methodTitle:"Zorluk puanı nasıl hesaplanıyor?",
+   method:"Tahtalar önceden hazırlanır. Çözücü her birinin en az kaç hamle gerektirdiğini bulur. Oyun, hedefe en fazla 5 puan uzaklıktaki görülmemiş üç renkli tahtalar arasından seçim yapar. Böyle bir tahta yoksa dört renkli tahtalara da bakar. Aralık boşsa kalan en yakın puanı kullanır. Daha uzun çözüm gerektiren tahtalara daha yüksek puan verir. Örneğin 70 puanlık bir tahtada model, ortalama beceride bir oyuncunun 100 ilk denemenin yaklaşık 30’unu kazanacağını tahmin eder. Bu ölçeğin ne kadar isabetli olduğunu gerçek oyuncu sonuçlarıyla ölçebiliriz.",
+   manual:(n,d)=>`100 üzerinden ${n} zorluk istedin. Bu tahtadaki topları en kısa yoldan ${d} hamlede sıralayabilirsin.`,
+   personal:(p,n)=>n?`Önceki bölümlerdeki sonuçlarına göre bu tahtayı ilk denemede yardımsız geçme ihtimalin ${p}. Oyun bu ihtimali %65’e yakın tutmayı amaçlıyor.`:`Önceki denemelerinden puanlanabilen sonuç çıkmadığı için oyun başlangıç tahminini kullandı. Hedef %65’ti. Bu tahtayı ilk denemede geçme ihtimalin ${p} olarak hesaplandı.`,
+   success:e=>`İki puan arasındaki fark ${e}. Oyun, 5 puana kadar farkı kabul ediyor.`,
+   low:n=>`Tek hamlelik bir tahta bile ${n} puan alıyor. Bu ölçekteki en düşük puan bu.`,
+   high:n=>`Bu oyunda en zor tahta ${n} puan alıyor. Oyun, henüz oynamadığın en yakın tahtayı seçti.`,
+   miss:"Hedefe 5 puan yakınlıkta yeni bir tahta bulunamadı. Oyun, henüz oynamadığın en yakın tahtayı seçti.",
+   pool:"Oyun bu tahtayı, çözümü önceden kontrol edilmiş dizilimler arasından seçti.",
+
+   moves:d=>`En kısa çözüm ${d} hamle.`,
+   openings:(v,t)=>`İlk hamle için ${t} seçenek var. Bunların ${v} tanesiyle başlarsan hamle hakkın bitmeden bölümü çözebilirsin.`,
+   empty:"Bu oturumda birbirinden farklı tüm oynanabilir dizilimler kullanıldı."
+ }
+};
+function captureRun(){
+ return {board,remaining,moved,helped,result,selected,notice,attempt};
+}
+function resumeRun(run){
+ ({board,remaining,moved,helped,result,selected,notice,attempt}=run);
+}
+function generateBoard(){
+ const candidate=generator.generate(Number(el("target").value));
+ if(candidate){
+   generated=candidate;attempt=1;start();
+ }else {
+   exhausted=true;
+   if(!generated){inGenerator=false;resumeRun(fixedRun);}
+ }
+ render();
+}
+function switchMode(wantGenerator){
+ if(wantGenerator===inGenerator || (wantGenerator && exhausted && !generatedRun))return;
+ if(wantGenerator)fixedRun=captureRun();
+ else generatedRun=captureRun();
+ inGenerator=wantGenerator;
+ if(location.protocol.startsWith("http"))history.replaceState(null,"",inGenerator?"#generator":location.pathname+location.search);
+ if(inGenerator && !generatedRun && !exhausted){
+   generateBoard();
+   return;
+ }
+ resumeRun(inGenerator?generatedRun:fixedRun);
+ render();
+}
+function personalTarget(){
+ // Pick the reference hardness whose board gives this player roughly 65% win probability.
+ let best=1, error=Infinity;
+ for(let target=1;target<100;target++){
+   const d=Math.log(target/(100-target));
+   const gap=Math.abs(estimate(d)-0.65);
+   if(gap<error){best=target;error=gap;}
+ }
+ return best;
+}
+function advancePersonal(){
+ const boardForPlayer=generator.generate(personalTarget());
+ if(!boardForPlayer){exhausted=true;return;}
+ personalBoard=boardForPlayer;
+ personalBoard.playerChance=estimate((personalBoard.shortest-6)/3);
+ personalBoard.evidenceCount=count;
+ levels.push([personalBoard.tubes,personalBoard.shortest]);
+ level++;attempt=1;start();
+}
+function renderGenerator(){
+ const t=genText[lang];
+ el("fixed-mode").textContent=t.fixed;el("gen-mode").textContent=t.mode;
+ el("fixed-mode").setAttribute("aria-pressed",String(!inGenerator));
+ el("gen-mode").disabled=exhausted && !generatedRun && !inGenerator;
+ el("gen-mode").setAttribute("aria-pressed",String(inGenerator));
+ const report=inGenerator?generated:personalBoard;
+ el("settings").hidden=!inGenerator;
+ el("report").hidden=!report;
+ el("skill-panel").hidden=inGenerator;
+ bfsPanel.bind(report?.tubes,lang,report?.shortest);
+ if(!report)return;
+ el("target-label").textContent=t.label;el("target-value").textContent=el("target").value;
+ el("generate").textContent=t.generate;el("generate").disabled=exhausted;
+ el("target-help").textContent=t.help;el("report-title").textContent=inGenerator?t.report:t.why;
+ el("method-label").textContent=t.methodTitle;el("method").textContent=t.method;
+ const number=n=>n.toLocaleString(lang,{maximumFractionDigits:1});
+ const chance=report.playerChance?.toLocaleString(lang,{style:"percent"});
+ el("decision").textContent=inGenerator?t.manual(report.target,report.shortest):t.personal(chance,report.evidenceCount);
+ for(const [name,label,value] of [["requested",t.target,report.target],["actual",t.score,report.score]]){
+   el(name+"-label").textContent=label;
+   el(name+"-bar").value=value;
+   el(name+"-value").textContent=number(value)+" / 100";
+ }
+ const low=hardness(1), high=puzzleCatalogue.at(-1).score;
+ let match=t.success(number(report.error));
+ if(report.error>5){
+   if(report.target<low)match=t.low(number(low));
+   else if(report.target>high)match=t.high(number(high));
+   else match=t.miss;
+ }
+ el("match").textContent=exhausted?t.empty:match;
+ el("origin").textContent=(inGenerator?"":t.moves(report.shortest)+" ")+t.pool;
+ el("opening").textContent=t.openings(report.openings.viable,report.openings.total);
+ if(report.tubes.length===5)el("opening").textContent+=" "+(lang==="tr"?"Bu bölümde dört renk ve beş yuva kullanıldı.":"This puzzle uses four colours and five tubes.");
+}
+
+function render(){
+ const t=ui[lang], fmt=p=>new Intl.NumberFormat(lang,{style:"percent",minimumFractionDigits:1,maximumFractionDigits:1}).format(p);
+ document.documentElement.lang=lang;el("language").value=lang;
+ for(const key of ["title","intro","model","reference","summary","explanation","formula","scope"])el(key).textContent=t[key];
+ renderGenerator();
+ validationPanel.bind(inGenerator?generated.tubes:levels[level][0],activeProof(),lang,inGenerator || Boolean(result) || helped);
+ if(!inGenerator && level<onboardingLength)el("intro").textContent+=" "+genText[lang].tail;
+ el("level").textContent=inGenerator?genText[lang].board:t.level+" "+(level+1)+(level<onboardingLength?" / 20":"");
+ el("moves").textContent=t.attempt+" "+attempt+" · "+remaining+" "+t.moves;
+ el("board").style.gridTemplateColumns="repeat("+board.length+",minmax(0,1fr))";
+ document.querySelectorAll(".tube").forEach((tube,i)=>{
+   tube.hidden=i>=board.length;
+   if(tube.hidden)return;
+   tube.disabled=Boolean(result);tube.setAttribute("aria-pressed",String(selected===i));tube.setAttribute("aria-label",t.tube+" "+(i+1)+" · "+(board[i].split("").join(", ")||t.empty));
+   tube.lastChild.textContent=t.tube+" "+(i+1);
+   tube.firstChild.replaceChildren(...[...board[i]].map(letter=>{const ball=document.createElement("span");ball.className="ball "+letter;ball.textContent=letter;return ball;}));
+ });
+ el("status").textContent=[t[notice],!inGenerator && !result && (attempt>1?t.again:helped?(notice==="assisted"?"":t.assisted):moved?t.fresh:"")].filter(Boolean).join(" ");
+ el("action").textContent=result==="won"?(inGenerator?genText[lang].generate:t.next):t.restart;
+ el("action").disabled=exhausted && result==="won" && (inGenerator || level>=onboardingLength-1);
+ if(el("action").disabled)el("status").textContent=genText[lang].empty;
+ el("boost").hidden=inGenerator;
+ el("boost").textContent=helped?t.used:t.extra;el("boost").disabled=Boolean(result)||helped;
+ if(inGenerator)return;
+ renderCalculation(fmt);
+ el("chance").textContent=fmt(estimate(0));
+ const bounds=interval();el("uncertainty").textContent=t.range+" "+fmt(bounds[0])+" – "+fmt(bounds[1])+" · "+count+" "+t.scored;
+ el("evidence").textContent=last?t.level+" "+last.level+" · "+t[last.reason]+" "+(last.reason.startsWith("skip")?t.steady:fmt(last.before)+" → "+fmt(last.after)+". "+t.expected+" "+fmt(last.predicted)+"."):t.prior;
+}
+for(let i=0;i<5;i++){
+ const button=document.createElement("button");button.className="tube";button.append(document.createElement("span"),document.createElement("span"));button.firstChild.className="glass";button.onclick=()=>pick(i);el("board").append(button);
+}
+const bfsPanel=new SearchPanel();
+const validationPanel=new ValidationPanel();
+el("language").onchange=event=>{lang=event.target.value;render()};
+el("action").onclick=action;el("boost").onclick=boost;
+el("fixed-mode").onclick=()=>switchMode(false);
+el("gen-mode").onclick=()=>switchMode(true);
+el("generate").onclick=generateBoard;
+el("target").oninput=()=>{el("target-value").textContent=el("target").value};
+if(fixedProofs.some(proof=>!proof.ok)){
+ document.querySelector("main").textContent=lang==="tr"?"Başlangıç bölümlerinden biri yardımsız çözüm kontrolünü geçemedi.":"A starting level failed the unassisted solution check.";
+}else{
+start();
+if(location.hash==="#generator")switchMode(true);else render();
+window.addEventListener("hashchange",()=>switchMode(location.hash==="#generator"));
+}
+</script></body></html>
